@@ -1,6 +1,6 @@
 const SUPABASE_URL='https://ffvdemiorvpdhiujgpja.supabase.co';
 const SUPABASE_KEY='sb_publishable_hS4Brphov4CYfU2zGy2T1g_TAqQWd03';
-const supabase=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+const supabase=window.__ofertasSupabase||(window.supabase?.createClient ? (window.__ofertasSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)) : null);
 const grid=document.getElementById('offer-grid'),search=document.getElementById('search'),count=document.getElementById('offer-count'),modal=document.getElementById('admin-modal');
 let activeCategory='Todas',offers=[],categories=[],session=null,isAdmin=false;
 const $=id=>document.getElementById(id);
@@ -18,6 +18,7 @@ function showMessage(msg){const el=$('auth-message');el.hidden=false;el.textCont
 async function refreshAuth(){if(!supabase){$('auth-area').hidden=false;$('admin-area').hidden=true;showMessage('Não foi possível carregar o serviço de login. Atualize a página e tente novamente.');return}const {data:{session:s}}=await supabase.auth.getSession();session=s;$('auth-area').hidden=!!s;$('admin-area').hidden=!s;if(!s){isAdmin=false;return}const {data:userRow,error}=await supabase.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();isAdmin=!!userRow;if(!isAdmin){$('admin-status').textContent='Conta criada. Falta autorizar seu usuário como administrador. Seu ID: '+s.user.id;$('offer-form').hidden=true;$('admin-sql-help').hidden=false;$('admin-sql-help').textContent='Copie seu ID e envie nesta conversa. Vou liberar somente esta conta como administradora.';}else{$('admin-status').textContent='Administrador conectado: '+s.user.email;$('offer-form').hidden=false;$('admin-sql-help').hidden=true;await loadAdminOffers()}await loadCategories()}
 async function loadCategories(){const {data}=await supabase.from('categories').select('id,name').order('name');const select=$('category-select');select.innerHTML='<option value="">Selecione</option>'+(data||[]).map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join('')}
 async function loadAdminOffers(){const {data,error}=await supabase.from('offers').select('id,title,status').order('created_at',{ascending:false});if(error){$('admin-list').textContent=error.message;return}$('admin-list').innerHTML=(data||[]).map(o=>'<p>'+escapeHtml(o.title)+' · '+escapeHtml(o.status)+' <button type="button" data-delete="'+o.id+'">Excluir</button></p>').join('')||'<p>Nenhuma oferta cadastrada.</p>'}
+window.ofertasRefreshAuth=refreshAuth;
 function openModal(){modal.classList.add('open');modal.setAttribute('aria-hidden','false');refreshAuth()}
 function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}
 $('open-admin').addEventListener('click',openModal);$('close-admin').addEventListener('click',closeModal);$('close-admin-bg').addEventListener('click',closeModal);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
