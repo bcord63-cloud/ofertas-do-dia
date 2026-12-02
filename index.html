@@ -51,5 +51,36 @@
   <div class="modal" id="admin-modal" aria-hidden="true"><div class="modal-backdrop" id="close-admin-bg" onclick="document.getElementById('admin-modal').classList.remove('open');document.getElementById('admin-modal').setAttribute('aria-hidden','true')"></div><section class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="close-modal" id="close-admin" type="button" onclick="document.getElementById('admin-modal').classList.remove('open');document.getElementById('admin-modal').setAttribute('aria-hidden','true')" aria-label="Fechar">×</button><span class="eyebrow">ÁREA DE GERENCIAMENTO</span><h2 id="admin-title">Painel <span>administrativo</span></h2><div id="auth-area"><p class="admin-warning">Entre com seu e-mail e senha. O cadastro cria uma conta, mas o acesso administrativo precisa ser autorizado no Supabase.</p><form id="auth-form"><label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="seu@email.com"></label><label>Senha<input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Mínimo de 8 caracteres"></label><div class="form-row"><button class="primary-btn" type="button" data-mode="login" onclick="window.ofertasAuthAction('login')">Entrar</button><button class="filter" type="button" data-mode="signup" onclick="window.ofertasAuthAction('signup')">Criar conta</button></div></form><p id="auth-message" class="admin-warning" hidden></p></div><div id="admin-area" hidden><p class="admin-warning" id="admin-status">Conectado.</p><button class="filter" type="button" id="logout-btn">Sair</button><form id="offer-form"><label>Nome do produto<input name="title" required maxlength="120" placeholder="Ex.: Fone Bluetooth"></label><label>Descrição<textarea name="description" maxlength="500" placeholder="Um resumo rápido do produto"></textarea></label><div class="form-row"><label>Categoria<select name="category" id="category-select"><option value="">Selecione</option></select></label><label>Preço (opcional)<input name="price" placeholder="Ex.: R$ 99,90"></label></div><label>Link da imagem<input name="image" type="url" placeholder="https://..."></label><label>Link do vídeo TikTok<input name="video" type="url" placeholder="https://www.tiktok.com/..."></label><label>Link do produto/loja<input name="product" type="url" placeholder="https://..." required></label><label>Status<select name="status"><option value="draft">Rascunho</option><option value="published">Publicado</option></select></label><button class="primary-btn submit-btn" type="submit">Salvar oferta <span>＋</span></button></form><div class="admin-list" id="admin-list"></div><p id="admin-sql-help" class="admin-warning" hidden></p></div></section></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+  <script>
+  window.ofertasAuthAction = async function(mode) {
+    const msg = document.getElementById('auth-message');
+    const form = document.getElementById('auth-form');
+    const buttons = form.querySelectorAll('button');
+    const say = function(t) { msg.hidden = false; msg.textContent = t; };
+    try {
+      const email = form.elements.email.value.trim();
+      const password = form.elements.password.value;
+      if (!email) { say('Digite seu e-mail.'); return; }
+      if (!password || (mode === 'signup' && password.length < 8)) { say(mode === 'signup' ? 'A senha precisa ter pelo menos 8 caracteres.' : 'Digite sua senha.'); return; }
+      if (!window.supabase || !window.supabase.createClient) { say('A biblioteca de login não carregou. Recarregue a página.'); return; }
+      buttons.forEach(b => b.disabled = true);
+      say(mode === 'signup' ? 'Criando sua conta...' : 'Verificando seu acesso...');
+      const client = window.supabase.createClient('https://ffvdemiorvpdhiujgpja.supabase.co','sb_publishable_hS4Brphov4CYfU2zGy2T1g_TAqQWd03');
+      let result;
+      if (mode === 'signup') {
+        result = await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:'https://bcord63-cloud.github.io/ofertas-do-dia/'}});
+        if (!result.error) say(result.data.session ? 'Conta criada! Agora entre no painel.' : 'Cadastro enviado. Confira seu e-mail para confirmar a conta e depois entre.');
+      } else {
+        result = await client.auth.signInWithPassword({email:email,password:password});
+        if (!result.error) say('Login realizado! Atualize a página para carregar o painel.');
+      }
+      if (result.error) say('Erro de autenticação: ' + result.error.message);
+    } catch (e) {
+      say('Falha ao conectar: ' + (e && e.message ? e.message : 'erro inesperado'));
+    } finally {
+      buttons.forEach(b => b.disabled = false);
+    }
+  };
+  </script>
 </body>
 </html>
