@@ -65,7 +65,7 @@
       if (!window.supabase || !window.supabase.createClient) { say('A biblioteca de login não carregou. Recarregue a página.'); return; }
       buttons.forEach(b => b.disabled = true);
       say(mode === 'signup' ? 'Criando sua conta...' : 'Verificando seu acesso...');
-      const client = window.__ofertasSupabase || (window.__ofertasSupabase = window.supabase.createClient('https://ffvdemiorvpdhiujgpja.supabase.co','sb_publishable_hS4Brphov4CYfU2zGy2T1g_TAqQWd03'));
+      const client = window.__ofertasSupabase || (window.__ofertasSupabase = window.supabase.createClient('https://ffvdemiorvpdhiujgpja.supabase.co','sb_publishable_hS4Brphov4CYfU2zGy2T1g_TAqQWd03',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}));
       let result;
       if (mode === 'signup') {
         result = await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:'https://bcord63-cloud.github.io/ofertas-do-dia/'}});
