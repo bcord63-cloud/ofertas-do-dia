@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10091c">
+  <meta name="description" content="Ofertas do dia: vídeos e produtos em destaque.">
+  <title>Ofertas do dia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="glow glow-one"></div><div class="glow glow-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Ofertas do dia - início"><span class="brand-mark">O<span>+</span></span><span>Ofertas <b>do dia</b></span></a>
+    <nav><a href="#ofertas">Ofertas</a><a href="#como-funciona">Como funciona</a></nav>
+    <button class="admin-open" id="open-admin">Painel <span>↗</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><i></i> ACHADOS QUE VALEM A PENA</span>
+        <h1>Seu próximo achado<br>está <span>aqui.</span></h1>
+        <p>Vídeos, produtos e ofertas selecionadas em um só lugar. Descubra, compare e aproveite.</p>
+        <a class="primary-btn" href="#ofertas">Explorar ofertas <span>→</span></a>
+        <div class="hero-note"><span class="tiny-stars">✦ ✦ ✦</span> Atualizado com novos achados</div>
+      </div>
+      <div class="hero-art" aria-label="Destaque de ofertas">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="sale-card sale-back"><span>ACHADOS</span><strong>✨</strong></div>
+        <div class="sale-card sale-front"><span class="sale-tag">OFERTA EM DESTAQUE</span><div class="sale-icon">🛍️</div><strong>Boas compras<br>começam aqui.</strong><small>OFERTAS DO DIA</small></div>
+        <div class="float-chip chip-top">✦ Novidades</div><div class="float-chip chip-bottom">♡ Favoritos</div>
+      </div>
+    </section>
+
+    <section class="ticker"><span>✦ ACHADOS DO DIA</span><span>✦ VÍDEOS DE PRODUTOS</span><span>✦ OFERTAS SELECIONADAS</span><span>✦ ACHADOS DO DIA</span></section>
+
+    <section class="offers-section" id="ofertas">
+      <div class="section-heading"><div><span class="eyebrow">VITRINE</span><h2>Explore os <span>achados</span></h2><p>Encontre seu próximo favorito.</p></div><span class="offer-count" id="offer-count">0 ofertas</span></div>
+      <div class="toolbar"><label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="Buscar produto ou oferta..."></label><div class="filters" id="filters"><button class="filter active" data-category="Todas">Todas</button><button class="filter" data-category="Tecnologia">Tecnologia</button><button class="filter" data-category="Casa">Casa</button><button class="filter" data-category="Moda">Moda</button><button class="filter" data-category="Beleza">Beleza</button><button class="filter" data-category="Outros">Outros</button></div></div>
+      <div class="offer-grid" id="offer-grid"><div class="empty-state"><div>✦</div><h3>Os próximos achados vêm aí!</h3><p>Esta vitrine ainda está vazia. Em breve, novidades por aqui.</p></div></div>
+    </section>
+
+    <section class="how-section" id="como-funciona"><span class="eyebrow">SIMPLES ASSIM</span><h2>Achou. Gostou. <span>Aproveitou.</span></h2><div class="steps"><article><b>01</b><h3>Descubra</h3><p>Explore vídeos e produtos selecionados.</p></article><article><b>02</b><h3>Conheça</h3><p>Veja os detalhes e acesse o vídeo original.</p></article><article><b>03</b><h3>Aproveite</h3><p>Visite a loja pelo link disponibilizado.</p></article></div></section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">O<span>+</span></span><span>Ofertas <b>do dia</b></span></a><p>Achados interessantes, em um só lugar. <span>© <span id="year"></span> Ofertas do dia</span></p></footer>
+
+  <div class="modal" id="admin-modal" aria-hidden="true"><div class="modal-backdrop" id="close-admin-bg"></div><section class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title"><button class="close-modal" id="close-admin" aria-label="Fechar">×</button><span class="eyebrow">ÁREA DE GERENCIAMENTO</span><h2 id="admin-title">Adicionar <span>oferta</span></h2><p class="admin-warning">Painel de demonstração: os dados ficam salvos apenas neste navegador. Não compartilhe este endereço como painel privado.</p><form id="offer-form"><label>Nome do produto<input name="title" required maxlength="90" placeholder="Ex.: Fone Bluetooth"></label><label>Descrição<textarea name="description" maxlength="220" placeholder="Um resumo rápido do produto"></textarea></label><div class="form-row"><label>Categoria<select name="category"><option>Tecnologia</option><option>Casa</option><option>Moda</option><option>Beleza</option><option>Outros</option></select></label><label>Preço (opcional)<input name="price" placeholder="Ex.: R$ 99,90"></label></div><label>Link da imagem (opcional)<input name="image" type="url" placeholder="https://..."></label><label>Link do vídeo TikTok (opcional)<input name="video" type="url" placeholder="https://www.tiktok.com/..."></label><label>Link do produto/loja<input name="product" type="url" placeholder="https://..." required></label><button class="primary-btn submit-btn" type="submit">Salvar oferta <span>＋</span></button></form><div class="admin-list" id="admin-list"></div></section></div>
+  <script src="app.js"></script>
+</body>
+</html>
