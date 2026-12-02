@@ -23,21 +23,36 @@ function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hi
 $('open-admin').addEventListener('click',openModal);$('close-admin').addEventListener('click',closeModal);$('close-admin-bg').addEventListener('click',closeModal);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 search.addEventListener('input',render);
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('auth-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')).trim(),password=String(f.get('password'));const {error}=await supabase.auth.signInWithPassword({email,password});if(error){showMessage(error.message);return}await refreshAuth()});
-$('signup-btn').addEventListener('click',async()=>{
- const button=$('signup-btn');const email=$('auth-form').elements.email.value.trim();const password=$('auth-form').elements.password.value;
+async function handleAuthSubmit(e){
+ e.preventDefault();
+ const form=$('auth-form');
+ const submitter=e.submitter;
+ const mode=submitter?.dataset?.mode||submitter?.value||'login';
+ const email=String(new FormData(form).get('email')||'').trim();
+ const password=String(new FormData(form).get('password')||'');
+ const loginButton=form.querySelector('[data-mode="login"]');
+ const signupButton=form.querySelector('[data-mode="signup"]');
+ const button=mode==='signup'?signupButton:loginButton;
+ if(!supabase){showMessage('O serviço de autenticação não carregou. Atualize a página e tente novamente.');return}
  if(!email){showMessage('Digite seu e-mail.');return}
- if(password.length<8){showMessage('A senha precisa ter pelo menos 8 caracteres.');return}
- button.disabled=true;button.textContent='Criando...';
+ if(mode==='signup'&&password.length<8){showMessage('A senha precisa ter pelo menos 8 caracteres.');return}
+ if(!password){showMessage('Digite sua senha.');return}
+ if(button){button.disabled=true;button.textContent=mode==='signup'?'Criando...':'Entrando...'}
  try{
-  if(!supabase)throw new Error('A conexão com o banco não carregou. Atualize a página.');
-  const {data,error}=await supabase.auth.signUp({email,password});
-  if(error)throw error;
-  if(data.session){showMessage('Conta criada! Verificando acesso...');await refreshAuth()}
-  else{showMessage('Solicitação enviada. Verifique sua caixa de entrada e a pasta de spam para confirmar o e-mail. Depois volte e clique em Entrar.')}
- }catch(err){console.error('Erro ao criar conta:',err);showMessage('Não foi possível criar a conta: '+(err.message||'erro inesperado'))}
- finally{button.disabled=false;button.textContent='Criar conta'}
-});
+  if(mode==='signup'){
+   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:'https://bcord63-cloud.github.io/ofertas-do-dia/'}});
+   if(error)throw error;
+   if(data.session){showMessage('Conta criada! Verificando acesso...');await refreshAuth()}
+   else{showMessage('Cadastro enviado. Se a confirmação de e-mail estiver ativada, abra o e-mail recebido e confirme. Depois volte e entre. Se não chegar, confira spam.')}
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   await refreshAuth();
+  }
+ }catch(err){console.error('Falha na autenticação:',err);showMessage((mode==='signup'?'Erro ao criar conta: ':'Erro ao entrar: ')+(err?.message||'falha inesperada'))}
+ finally{if(button){button.disabled=false;button.textContent=mode==='signup'?'Criar conta':'Entrar'}}
+}
+$('auth-form').addEventListener('submit',handleAuthSubmit);
 $('logout-btn').addEventListener('click',async()=>{await supabase.auth.signOut();await refreshAuth()});
 $('offer-form').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin){alert('Esta conta ainda não tem permissão administrativa.');return}const f=new FormData(e.currentTarget),product=safeUrl(f.get('product'));if(!product){alert('Informe um link de produto válido.');return}const image=f.get('image')?safeUrl(f.get('image')):null,video=f.get('video')?safeUrl(f.get('video')):null;if(f.get('image')&&!image||f.get('video')&&!video){alert('Confira os links de imagem e TikTok.');return}const status=f.get('status');const payload={title:String(f.get('title')).trim(),description:String(f.get('description')).trim(),category_id:f.get('category')||null,price:String(f.get('price')).trim()||null,image_url:image,tiktok_video_url:video,product_url:product,status,published_at:status==='published'?new Date().toISOString():null};const {error}=await supabase.from('offers').insert(payload);if(error){alert('Não foi possível salvar: '+error.message);return}e.currentTarget.reset();await loadPublic();await loadAdminOffers();alert('Oferta salva na nuvem!')});
 $('admin-list').addEventListener('click',async e=>{const b=e.target.closest('[data-delete]');if(!b||!isAdmin)return;if(!confirm('Excluir esta oferta?'))return;const {error}=await supabase.from('offers').delete().eq('id',b.dataset.delete);if(error){alert(error.message);return}await loadPublic();await loadAdminOffers()});
