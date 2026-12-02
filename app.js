@@ -23,11 +23,11 @@ function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hi
 $('open-admin').addEventListener('click',openModal);$('close-admin').addEventListener('click',closeModal);$('close-admin-bg').addEventListener('click',closeModal);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 search.addEventListener('input',render);
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
-async function handleAuthSubmit(e){
- e.preventDefault();
+async function handleAuthSubmit(e,forcedMode){
+ if(e?.preventDefault)e.preventDefault();
  const form=$('auth-form');
- const submitter=e.submitter;
- const mode=submitter?.dataset?.mode||submitter?.value||'login';
+ const submitter=e?.submitter;
+ const mode=forcedMode||submitter?.dataset?.mode||submitter?.value||'login';
  const email=String(new FormData(form).get('email')||'').trim();
  const password=String(new FormData(form).get('password')||'');
  const loginButton=form.querySelector('[data-mode="login"]');
@@ -52,7 +52,8 @@ async function handleAuthSubmit(e){
  }catch(err){console.error('Falha na autenticação:',err);showMessage((mode==='signup'?'Erro ao criar conta: ':'Erro ao entrar: ')+(err?.message||'falha inesperada'))}
  finally{if(button){button.disabled=false;button.textContent=mode==='signup'?'Criar conta':'Entrar'}}
 }
-$('auth-form').addEventListener('submit',handleAuthSubmit);
+$('auth-form').addEventListener('submit',e=>handleAuthSubmit(e));
+window.ofertasAuthAction=(mode)=>handleAuthSubmit(null,mode);
 $('logout-btn').addEventListener('click',async()=>{await supabase.auth.signOut();await refreshAuth()});
 $('offer-form').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin){alert('Esta conta ainda não tem permissão administrativa.');return}const f=new FormData(e.currentTarget),product=safeUrl(f.get('product'));if(!product){alert('Informe um link de produto válido.');return}const image=f.get('image')?safeUrl(f.get('image')):null,video=f.get('video')?safeUrl(f.get('video')):null;if(f.get('image')&&!image||f.get('video')&&!video){alert('Confira os links de imagem e TikTok.');return}const status=f.get('status');const payload={title:String(f.get('title')).trim(),description:String(f.get('description')).trim(),category_id:f.get('category')||null,price:String(f.get('price')).trim()||null,image_url:image,tiktok_video_url:video,product_url:product,status,published_at:status==='published'?new Date().toISOString():null};const {error}=await supabase.from('offers').insert(payload);if(error){alert('Não foi possível salvar: '+error.message);return}e.currentTarget.reset();await loadPublic();await loadAdminOffers();alert('Oferta salva na nuvem!')});
 $('admin-list').addEventListener('click',async e=>{const b=e.target.closest('[data-delete]');if(!b||!isAdmin)return;if(!confirm('Excluir esta oferta?'))return;const {error}=await supabase.from('offers').delete().eq('id',b.dataset.delete);if(error){alert(error.message);return}await loadPublic();await loadAdminOffers()});
