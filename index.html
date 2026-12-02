@@ -65,14 +65,14 @@
       if (!window.supabase || !window.supabase.createClient) { say('A biblioteca de login não carregou. Recarregue a página.'); return; }
       buttons.forEach(b => b.disabled = true);
       say(mode === 'signup' ? 'Criando sua conta...' : 'Verificando seu acesso...');
-      const client = window.supabase.createClient('https://ffvdemiorvpdhiujgpja.supabase.co','sb_publishable_hS4Brphov4CYfU2zGy2T1g_TAqQWd03');
+      const client = window.__ofertasSupabase || (window.__ofertasSupabase = window.supabase.createClient('https://ffvdemiorvpdhiujgpja.supabase.co','sb_publishable_hS4Brphov4CY2T1g_TAqQWd03'));
       let result;
       if (mode === 'signup') {
         result = await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:'https://bcord63-cloud.github.io/ofertas-do-dia/'}});
-        if (!result.error) say(result.data.session ? 'Conta criada! Agora entre no painel.' : 'Cadastro enviado. Confira seu e-mail para confirmar a conta e depois entre.');
+        if (!result.error) { if (result.data.session) { say('Conta criada! Carregando painel...'); if(window.ofertasRefreshAuth) await window.ofertasRefreshAuth(); } else say('Cadastro enviado. Confirme o e-mail e depois entre.'); }
       } else {
         result = await client.auth.signInWithPassword({email:email,password:password});
-        if (!result.error) say('Login realizado! Atualize a página para carregar o painel.');
+        if (!result.error) { say('Login realizado! Carregando painel...'); if(window.ofertasRefreshAuth) await window.ofertasRefreshAuth(); }
       }
       if (result.error) say('Erro de autenticação: ' + result.error.message);
     } catch (e) {
