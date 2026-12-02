@@ -1,6 +1,6 @@
 const SUPABASE_URL='https://ffvdemiorvpdhiujgpja.supabase.co';
 const SUPABASE_KEY='sb_publishable_hS4Brphov4CYfU2zGy2T1g_TAqQWd03';
-const supabase=window.__ofertasSupabase||(window.supabase?.createClient ? (window.__ofertasSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)) : null);
+const supabase=window.__ofertasSupabase||(window.supabase?.createClient ? (window.__ofertasSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}})) : null);
 const grid=document.getElementById('offer-grid'),search=document.getElementById('search'),count=document.getElementById('offer-count'),modal=document.getElementById('admin-modal');
 let activeCategory='Todas',offers=[],categories=[],session=null,isAdmin=false;
 const $=id=>document.getElementById(id);
